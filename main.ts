@@ -4,7 +4,7 @@
 // UTF-8 text of 1 to 200 characters, not only white space. The text is
 // fixed and deterministic: every run writes the same bytes.
 // Node 22, stdlib only.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE: string =
@@ -25,4 +25,13 @@ const outDir: string = process.env.OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 const outPath: string = join(outDir, "entry.txt");
 writeFileSync(outPath, LINE, "utf8");
+
+// Re-read and verify the gate on the written file: it must match the line
+// exactly, be 1-200 characters, and not be only white space.
+const back: string = readFileSync(outPath, "utf8");
+if (back !== LINE) throw new Error("entry.txt differs from the entry line");
+if (back.length < 1 || back.length > 200) {
+  throw new Error(`entry.txt is ${back.length} characters, outside the 1-200 gate`);
+}
+if (back.trim().length === 0) throw new Error("entry.txt is only white space");
 console.log(`wrote ${outPath}: ${LINE.length} characters`);
