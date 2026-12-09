@@ -34,4 +34,6 @@ if (back.length < 1 || back.length > 200) {
   throw new Error(`entry.txt is ${back.length} characters, outside the 1-200 gate`);
 }
 if (back.trim().length === 0) throw new Error("entry.txt is only white space");
-console.log(`wrote ${outPath}: ${LINE.length} characters`);
+const bytes: number = Buffer.byteLength(back, "utf8");
+if (bytes < 1) throw new Error("entry.txt is empty in bytes");
+console.log(`wrote ${outPath}: ${back.length} characters, ${bytes} bytes`);
